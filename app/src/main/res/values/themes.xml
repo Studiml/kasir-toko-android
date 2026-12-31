@@ -1,5 +1,7 @@
 <resources>
-    <style name="Theme.KasirToko" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0B7D45</item>
+    <style name="Theme.KasirToko" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
     </style>
 </resources>
