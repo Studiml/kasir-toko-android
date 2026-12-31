@@ -2,15 +2,20 @@ package com.toko.kasir
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,26 +38,86 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import java.text.NumberFormat
 import java.util.Locale
+
+private val AmoledBlack = Color(0xFF000000)
+private val AmoledSurface = Color(0xFF0D0D0F)
+private val AmoledElevated = Color(0xFF141418)
+private val AmoledBorder = Color(0xFF242429)
+private val AmoledText = Color(0xFFF4F4F5)
+private val AmoledMuted = Color(0xFFA1A1AA)
+private val AmoledGreen = Color(0xFF22C55E)
+private val AmoledGreenDim = Color(0xFF052E16)
+private val AmoledGreenLight = Color(0xFF4ADE80)
+private val AmoledDanger = Color(0xFFF87171)
+
+private val AmoledColorScheme = darkColorScheme(
+    primary = AmoledGreen,
+    onPrimary = AmoledBlack,
+    primaryContainer = AmoledGreenDim,
+    onPrimaryContainer = AmoledGreenLight,
+    secondary = AmoledGreenLight,
+    onSecondary = AmoledBlack,
+    background = AmoledBlack,
+    onBackground = AmoledText,
+    surface = AmoledBlack,
+    onSurface = AmoledText,
+    surfaceVariant = AmoledElevated,
+    onSurfaceVariant = AmoledMuted,
+    surfaceContainerLowest = AmoledBlack,
+    surfaceContainerLow = AmoledSurface,
+    surfaceContainer = AmoledSurface,
+    surfaceContainerHigh = AmoledElevated,
+    surfaceContainerHighest = Color(0xFF1C1C22),
+    outline = AmoledBorder,
+    outlineVariant = Color(0xFF1C1C21),
+    error = AmoledDanger,
+    onError = AmoledBlack
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        window.statusBarColor = AndroidColor.BLACK
+        window.navigationBarColor = AndroidColor.BLACK
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
         val db = DatabaseHelper(this)
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF0F9D58),
-                    onPrimary = Color.White,
-                    secondary = Color(0xFF0B7D45)
-                )
-            ) {
-                KasirApp(db)
+            MaterialTheme(colorScheme = AmoledColorScheme) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = AmoledBlack
+                ) {
+                    KasirApp(db)
+                }
             }
         }
     }
 }
+
+@Composable
+fun amoledTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = AmoledGreen,
+    unfocusedBorderColor = AmoledBorder,
+    focusedContainerColor = AmoledSurface,
+    unfocusedContainerColor = AmoledSurface,
+    focusedTextColor = AmoledText,
+    unfocusedTextColor = AmoledText,
+    focusedLabelColor = AmoledGreenLight,
+    unfocusedLabelColor = AmoledMuted,
+    focusedPlaceholderColor = AmoledMuted,
+    unfocusedPlaceholderColor = AmoledMuted,
+    focusedLeadingIconColor = AmoledGreenLight,
+    unfocusedLeadingIconColor = AmoledMuted,
+    cursorColor = AmoledGreen
+)
 
 fun formatRupiah(amount: Long): String {
     val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
@@ -114,23 +179,28 @@ fun KasirApp(db: DatabaseHelper) {
     }
 
     Scaffold(
+        containerColor = AmoledBlack,
+        contentColor = AmoledText,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        when (selectedTab) {
-                            0 -> "Kasir Toko"
-                            1 -> "Kelola Barang"
-                            else -> "Laporan Penjualan"
-                        },
-                        fontWeight = FontWeight.Bold
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            when (selectedTab) {
+                                0 -> "Kasir Toko"
+                                1 -> "Kelola Barang"
+                                else -> "Laporan Penjualan"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = AmoledBlack,
+                        titleContentColor = AmoledText
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = Color.White
                 )
-            )
+                HorizontalDivider(thickness = 1.dp, color = AmoledBorder)
+            }
         },
         floatingActionButton = {
             if (selectedTab == 1) {
@@ -139,40 +209,62 @@ fun KasirApp(db: DatabaseHelper) {
                         editingProduct = null
                         showProductDialog = true
                     },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White
+                    containerColor = AmoledGreen,
+                    contentColor = AmoledBlack,
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Tambah Barang")
                 }
             }
         },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
-                    label = { Text("Kasir") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Menu, contentDescription = null) },
-                    label = { Text("Barang") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = {
-                        refreshAll()
-                        selectedTab = 2
-                    },
-                    icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                    label = { Text("Laporan") }
-                )
+            Column {
+                HorizontalDivider(thickness = 1.dp, color = AmoledBorder)
+                NavigationBar(
+                    containerColor = AmoledBlack,
+                    tonalElevation = 0.dp
+                ) {
+                    val navColors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AmoledGreenLight,
+                        selectedTextColor = AmoledGreenLight,
+                        indicatorColor = AmoledGreenDim,
+                        unselectedIconColor = AmoledMuted,
+                        unselectedTextColor = AmoledMuted
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
+                        label = { Text("Kasir") },
+                        colors = navColors
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = { Icon(Icons.Default.Menu, contentDescription = null) },
+                        label = { Text("Barang") },
+                        colors = navColors
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = {
+                            refreshAll()
+                            selectedTab = 2
+                        },
+                        icon = { Icon(Icons.Default.Info, contentDescription = null) },
+                        label = { Text("Laporan") },
+                        colors = navColors
+                    )
+                }
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .background(AmoledBlack)
+        ) {
             when (selectedTab) {
                 0 -> PosScreen(
                     products = products,
@@ -268,6 +360,8 @@ fun PosScreen(
             placeholder = { Text("Cari nama atau barcode...") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = amoledTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -279,9 +373,15 @@ fun PosScreen(
         ) {
             items(filtered, key = { it.id }) { product ->
                 val inCartQty = cart.find { it.product.id == product.id }?.qty ?: 0
+                val isOutOfStock = product.stock <= 0
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable { onAddProduct(product) },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = AmoledSurface),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (inCartQty > 0) AmoledGreen else AmoledBorder
+                    )
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp).fillMaxWidth(),
@@ -289,24 +389,36 @@ fun PosScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(product.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                             Text(
-                                "${product.barcode} • ${product.category} • Stok: ${product.stock}",
+                                product.name,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                color = if (isOutOfStock) AmoledMuted else AmoledText
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                if (isOutOfStock) "${product.barcode} • ${product.category} • Stok habis"
+                                else "${product.barcode} • ${product.category} • Stok: ${product.stock}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.Gray
+                                color = if (isOutOfStock) AmoledDanger else AmoledMuted
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 formatRupiah(product.sellPrice),
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = if (isOutOfStock) AmoledMuted else AmoledGreenLight
                             )
                             if (inCartQty > 0) {
+                                Spacer(Modifier.height(4.dp))
                                 Text(
                                     "$inCartQty di keranjang",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = AmoledGreenLight,
+                                    modifier = Modifier
+                                        .background(AmoledGreenDim, RoundedCornerShape(6.dp))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
                         }
@@ -316,9 +428,14 @@ fun PosScreen(
         }
 
         if (cart.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Button(
                 onClick = onOpenCheckout,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AmoledGreen,
+                    contentColor = AmoledBlack
+                ),
                 modifier = Modifier.fillMaxWidth().height(54.dp)
             ) {
                 Row(
@@ -327,7 +444,7 @@ fun PosScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("$totalItems item • ${formatRupiah(totalPrice)}", fontWeight = FontWeight.Bold)
-                    Text("BAYAR ->", fontWeight = FontWeight.Bold)
+                    Text("BAYAR →", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -353,7 +470,12 @@ fun CheckoutSheet(
     val paid = paidText.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
     val change = (paid - total).coerceAtLeast(0L)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = AmoledElevated,
+        contentColor = AmoledText,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -361,7 +483,7 @@ fun CheckoutSheet(
                 .padding(bottom = 24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text("Keranjang & Pembayaran", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Keranjang & Pembayaran", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = AmoledText)
             Spacer(Modifier.height(10.dp))
 
             cart.forEach { item ->
@@ -371,90 +493,124 @@ fun CheckoutSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(item.product.name, fontWeight = FontWeight.Medium)
+                        Text(item.product.name, fontWeight = FontWeight.Medium, color = AmoledText)
                         Text(
                             "${formatRupiah(item.product.sellPrice)} x ${item.qty}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
+                            color = AmoledMuted
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(
                             onClick = { onUpdateQty(item.product.id, -1) },
                             contentPadding = PaddingValues(0.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, AmoledBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = AmoledText),
                             modifier = Modifier.size(34.dp)
                         ) { Text("-") }
-                        Text("${item.qty}", modifier = Modifier.padding(horizontal = 10.dp))
+                        Text(
+                            "${item.qty}",
+                            color = AmoledText,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        )
                         OutlinedButton(
                             onClick = { onUpdateQty(item.product.id, 1) },
                             contentPadding = PaddingValues(0.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, AmoledBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = AmoledText),
                             modifier = Modifier.size(34.dp)
                         ) { Text("+") }
                     }
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = AmoledBorder)
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Subtotal")
-                Text(formatRupiah(subtotal), fontWeight = FontWeight.SemiBold)
+                Text("Subtotal", color = AmoledMuted)
+                Text(formatRupiah(subtotal), fontWeight = FontWeight.SemiBold, color = AmoledText)
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = discountText,
                 onValueChange = { discountText = it.filter(Char::isDigit) },
                 label = { Text("Diskon (Rp)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = amoledTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(Modifier.height(8.dp))
-            Text("Metode Pembayaran", style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.height(10.dp))
+            Text("Metode Pembayaran", style = MaterialTheme.typography.labelMedium, color = AmoledMuted)
+            Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 methods.forEach { m ->
+                    val isSelected = paymentMethod == m
                     FilterChip(
-                        selected = paymentMethod == m,
+                        selected = isSelected,
                         onClick = {
                             paymentMethod = m
                             if (m != "Tunai") paidText = total.toString()
                         },
-                        label = { Text(m) }
+                        label = { Text(m) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = AmoledGreenDim,
+                            selectedLabelColor = AmoledGreenLight,
+                            containerColor = AmoledSurface,
+                            labelColor = AmoledMuted
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = AmoledBorder,
+                            selectedBorderColor = AmoledGreen
+                        )
                     )
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = paidText,
                 onValueChange = { paidText = it.filter(Char::isDigit) },
                 label = { Text("Nominal Bayar (Rp)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = amoledTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Total Tagihan", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("Total Tagihan", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = AmoledText)
                 Text(
                     formatRupiah(total),
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = AmoledGreenLight
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Kembalian")
-                Text(formatRupiah(change), fontWeight = FontWeight.SemiBold)
+                Text("Kembalian", color = AmoledMuted)
+                Text(formatRupiah(change), fontWeight = FontWeight.SemiBold, color = AmoledText)
             }
 
             Spacer(Modifier.height(14.dp))
             Button(
                 onClick = { onConfirmPayment(discount, paid, paymentMethod) },
                 enabled = cart.isNotEmpty(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AmoledGreen,
+                    contentColor = AmoledBlack
+                ),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
                 Text("Selesaikan Transaksi", fontWeight = FontWeight.Bold)
@@ -474,30 +630,37 @@ fun ProductsScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(products, key = { it.id }) { p ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = AmoledSurface),
+                border = BorderStroke(1.dp, AmoledBorder)
+            ) {
                 Row(
-                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                    modifier = Modifier.padding(14.dp).fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(p.name, fontWeight = FontWeight.Bold)
+                        Text(p.name, fontWeight = FontWeight.Bold, color = AmoledText)
                         Text(
                             "${p.barcode} • ${p.category}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
+                            color = AmoledMuted
                         )
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             "Modal: ${formatRupiah(p.buyPrice)} | Jual: ${formatRupiah(p.sellPrice)} | Stok: ${p.stock}",
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (p.stock <= 0) AmoledDanger else AmoledText
                         )
                     }
                     Row {
                         IconButton(onClick = { onEdit(p) }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Ubah")
+                            Icon(Icons.Default.Edit, contentDescription = "Ubah", tint = AmoledGreenLight)
                         }
                         IconButton(onClick = { onDelete(p) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = Color(0xFFDC2626))
+                            Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = AmoledDanger)
                         }
                     }
                 }
@@ -519,42 +682,56 @@ fun ProductFormDialog(
     var sellPrice by remember { mutableStateOf(initial?.sellPrice?.toString() ?: "") }
     var stock by remember { mutableStateOf(initial?.stock?.toString() ?: "") }
 
+    val fieldColors = amoledTextFieldColors()
+    val fieldShape = RoundedCornerShape(10.dp)
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Tambah Barang" else "Edit Barang") },
+        containerColor = AmoledElevated,
+        titleContentColor = AmoledText,
+        textContentColor = AmoledText,
+        title = { Text(if (initial == null) "Tambah Barang" else "Edit Barang", fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(barcode, { barcode = it }, label = { Text("Barcode / SKU") }, singleLine = true)
-                OutlinedTextField(name, { name = it }, label = { Text("Nama Barang") }, singleLine = true)
-                OutlinedTextField(category, { category = it }, label = { Text("Kategori") }, singleLine = true)
+                OutlinedTextField(barcode, { barcode = it }, label = { Text("Barcode / SKU") }, singleLine = true, shape = fieldShape, colors = fieldColors)
+                OutlinedTextField(name, { name = it }, label = { Text("Nama Barang") }, singleLine = true, shape = fieldShape, colors = fieldColors)
+                OutlinedTextField(category, { category = it }, label = { Text("Kategori") }, singleLine = true, shape = fieldShape, colors = fieldColors)
                 OutlinedTextField(
                     buyPrice,
                     { buyPrice = it.filter(Char::isDigit) },
                     label = { Text("Harga Modal (Rp)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
+                    singleLine = true,
+                    shape = fieldShape,
+                    colors = fieldColors
                 )
                 OutlinedTextField(
                     sellPrice,
                     { sellPrice = it.filter(Char::isDigit) },
                     label = { Text("Harga Jual (Rp)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
+                    singleLine = true,
+                    shape = fieldShape,
+                    colors = fieldColors
                 )
                 OutlinedTextField(
                     stock,
                     { stock = it.filter(Char::isDigit) },
                     label = { Text("Stok") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
+                    singleLine = true,
+                    shape = fieldShape,
+                    colors = fieldColors
                 )
             }
         },
         confirmButton = {
             Button(
+                colors = ButtonDefaults.buttonColors(containerColor = AmoledGreen, contentColor = AmoledBlack),
+                shape = RoundedCornerShape(10.dp),
                 onClick = {
                     if (barcode.isBlank() || name.isBlank()) return@Button
                     onSave(
@@ -569,10 +746,10 @@ fun ProductFormDialog(
                         )
                     )
                 }
-            ) { Text("Simpan") }
+            ) { Text("Simpan", fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = AmoledMuted) }
         }
     )
 }
@@ -584,39 +761,45 @@ fun ReportsScreen(report: SalesReport) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatCard("Transaksi", report.totalTransactions.toString(), Modifier.weight(1f))
-            StatCard("Omzet", formatRupiah(report.totalRevenue), Modifier.weight(1.3f))
-            StatCard("Laba", formatRupiah(report.totalProfit), Modifier.weight(1.3f))
+            StatCard("Transaksi", report.totalTransactions.toString(), AmoledText, Modifier.weight(1f))
+            StatCard("Omzet", formatRupiah(report.totalRevenue), AmoledText, Modifier.weight(1.3f))
+            StatCard("Laba", formatRupiah(report.totalProfit), AmoledGreenLight, Modifier.weight(1.3f))
         }
 
-        Spacer(Modifier.height(14.dp))
-        Text("Riwayat Transaksi Terbaru", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Spacer(Modifier.height(16.dp))
+        Text("Riwayat Transaksi Terbaru", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = AmoledText)
         Spacer(Modifier.height(8.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(report.recentTransactions, key = { it.id }) { tx ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = AmoledSurface),
+                    border = BorderStroke(1.dp, AmoledBorder)
+                ) {
                     Row(
-                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                        modifier = Modifier.padding(14.dp).fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text(tx.invoiceNo, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(tx.invoiceNo, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = AmoledText)
                             Text(
                                 "${tx.createdAt} • ${tx.paymentMethod}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.Gray
+                                color = AmoledMuted
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 formatRupiah(tx.total),
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = AmoledGreenLight
                             )
                             Text(
                                 "Laba: ${formatRupiah(tx.profit)}",
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AmoledMuted
                             )
                         }
                     }
@@ -627,16 +810,21 @@ fun ReportsScreen(report: SalesReport) {
 }
 
 @Composable
-fun StatCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text(title, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+fun StatCard(title: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = AmoledSurface),
+        border = BorderStroke(1.dp, AmoledBorder)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(title, style = MaterialTheme.typography.labelSmall, color = AmoledMuted)
             Spacer(Modifier.height(4.dp))
             Text(
                 value,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary
+                color = valueColor
             )
         }
     }
@@ -650,24 +838,40 @@ fun ReceiptDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Struk Transaksi") },
+        containerColor = AmoledElevated,
+        titleContentColor = AmoledText,
+        textContentColor = AmoledText,
+        title = { Text("Struk Transaksi", fontWeight = FontWeight.Bold) },
         text = {
-            Text(
-                text = buildReceiptText(receipt),
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                modifier = Modifier.verticalScroll(rememberScrollState())
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(AmoledBlack, RoundedCornerShape(10.dp))
+                    .border(1.dp, AmoledBorder, RoundedCornerShape(10.dp))
+                    .padding(12.dp)
+            ) {
+                Text(
+                    text = buildReceiptText(receipt),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    color = AmoledText,
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            }
         },
         confirmButton = {
-            Button(onClick = onShare) {
+            Button(
+                colors = ButtonDefaults.buttonColors(containerColor = AmoledGreen, contentColor = AmoledBlack),
+                shape = RoundedCornerShape(10.dp),
+                onClick = onShare
+            ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Bagikan")
+                Text("Bagikan", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Tutup") }
+            TextButton(onClick = onDismiss) { Text("Tutup", color = AmoledMuted) }
         }
     )
 }
